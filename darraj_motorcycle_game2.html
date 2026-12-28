@@ -1,0 +1,1063 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta name="google-site-verification" content="ZWnbarPuZO9NUw5WdeC7qpTtJGbVFUmXM-i0YKDJZ6c" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>دَرّاج - Motorcycle Adventure</title>
+
+<style>
+:root{
+--bg:#101522;
+--panel:#1b2638;
+--gold:#ffd166;
+--cyan:#52d6d6;
+--text:#f4f7fb
+}
+*{box-sizing:border-box}
+body{
+margin:0;
+background:radial-gradient(circle at top,#243653,#101522 60%);
+color:var(--text);
+font-family:Tahoma,Arial,sans-serif;
+min-height:100vh
+}
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:12px;
+padding:16px max(4vw,16px);
+border-bottom:1px solid #ffffff18;
+flex-wrap:wrap
+}
+.logo{font-size:25px;font-weight:900;color:var(--gold)}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.pill{
+background:#ffffff12;
+border:1px solid #ffffff20;
+border-radius:999px;
+padding:9px 14px;
+font-weight:bold
+}
+main{width:min(1100px,94vw);margin:22px auto}
+.top{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:12px;
+flex-wrap:wrap;
+margin-bottom:14px
+}
+h1{font-size:clamp(23px,4vw,34px);margin:0 0 6px}
+.sub{color:#b8c7da;margin:0}
+button{
+border:0;
+border-radius:12px;
+padding:11px 16px;
+font-weight:bold;
+font-size:15px;
+cursor:pointer;
+transition:.15s
+}
+button:hover{transform:translateY(-2px);filter:brightness(1.1)}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.primary{background:var(--gold);color:#222}
+.secondary{
+background:#31435c;
+color:white;
+border:1px solid #ffffff20
+}
+.layout{
+display:grid;
+grid-template-columns:minmax(0,1fr) 270px;
+gap:16px
+}
+.gamebox,.side{
+background:#1b2638cc;
+border:1px solid #ffffff1c;
+border-radius:18px;
+padding:14px;
+box-shadow:0 15px 40px #0004
+}
+canvas{
+width:100%;
+display:block;
+background:#91d7e8;
+border-radius:12px;
+aspect-ratio:16/9;
+touch-action:none
+}
+.gamebar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:10px;
+margin:12px 2px 2px;
+flex-wrap:wrap
+}
+.muted{color:#aebdd0;font-size:13px}
+.side h2{font-size:19px;margin:4px 0 12px}
+.level-list{display:grid;gap:8px}
+.level{
+display:flex;
+justify-content:space-between;
+align-items:center;
+background:#ffffff0c;
+padding:10px 12px;
+border-radius:11px;
+border:1px solid #ffffff12
+}
+.level.active{
+border-color:var(--cyan);
+background:#52d6d61a
+}
+.store{margin-top:14px}
+.items{display:grid;gap:9px}
+.item{
+background:#ffffff0c;
+border:1px solid #ffffff14;
+padding:10px;
+border-radius:12px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:8px
+}
+.item strong{display:block}
+.item small{color:#afbed0}
+.buy{
+background:#52d6d6;
+color:#10212b;
+padding:8px 10px;
+font-size:13px
+}
+.message{
+min-height:22px;
+color:var(--gold);
+font-size:14px;
+margin-top:10px
+}
+.mobile-controls{
+display:none;
+justify-content:center;
+gap:18px;
+margin-top:12px
+}
+.mobile-controls button{
+width:74px;
+height:52px;
+font-size:22px;
+background:#31435c;
+color:white;
+touch-action:none
+}
+.overlay{
+position:fixed;
+inset:0;
+background:#07101bd9;
+display:grid;
+place-items:center;
+padding:20px;
+z-index:5
+}
+.modal{
+background:#1b2638;
+border:1px solid #ffffff30;
+border-radius:20px;
+padding:26px;
+text-align:center;
+width:min(420px,95vw);
+box-shadow:0 20px 70px #0008
+}
+.modal h2{color:var(--gold);margin-top:0}
+.modal p{color:#c4d0df;line-height:1.7}
+.modal textarea,.modal select{
+width:100%;
+padding:12px;
+border-radius:10px;
+border:1px solid #ffffff30;
+background:#101522;
+color:white;
+font:inherit;
+margin:8px 0
+}
+.modal textarea{height:110px;resize:vertical}
+.feedback-area{text-align:center;margin:28px 0 15px}
+[hidden]{display:none!important}
+
+@media(max-width:800px){
+.layout{grid-template-columns:1fr}
+.side{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.store{margin:0}
+.mobile-controls{display:flex}
+}
+@media(max-width:520px){
+header{align-items:flex-start;flex-direction:column}
+.side{grid-template-columns:1fr}
+.gamebox{padding:8px}
+.gamebar{font-size:13px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">🏍️ <span data-i18n="brand">دَرّاج</span></div>
+
+<div class="stats">
+<div class="pill">🪙 <span id="coins">0</span> <span data-i18n="coins">كوينز</span></div>
+<div class="pill">🏆 <span data-i18n="levelLabel">المستوى</span>: <span id="levelNo">1</span></div>
+<button class="secondary" id="langBtn">English</button>
+</div>
+</header>
+
+<main>
+
+<div class="top">
+<div>
+<h1 data-i18n="title">مغامرة الموتوسيكلات</h1>
+<p class="sub" data-i18n="description">عدّي العقبات، اجمع الكوينز، وافتح مستويات وموتوسيكلات جديدة!</p>
+</div>
+
+<div>
+<button class="secondary" id="restart">↻ إعادة المستوى</button>
+<button class="secondary" id="pauseBtn">⏸ إيقاف</button>
+</div>
+</div>
+
+<div class="layout">
+
+<section class="gamebox">
+
+<canvas id="game" width="960" height="540"></canvas>
+
+<div class="gamebar">
+<span id="status">اضغط ابدأ للعب</span>
+<span class="muted" data-i18n="controls">التحكم: الأسهم أو A/D - القفز Space</span>
+</div>
+
+<div class="mobile-controls">
+<button id="left">◀</button>
+<button id="jump">⬆</button>
+<button id="right">▶</button>
+</div>
+
+<div class="message" id="message"></div>
+
+</section>
+
+<aside class="side">
+
+<div>
+<h2 data-i18n="levels">🗺️ المستويات</h2>
+<div class="level-list" id="levels"></div>
+</div>
+
+<div class="store">
+<button class="secondary" id="storeBtn" style="width:100%;margin-bottom:12px">🛒 المتجر</button>
+
+<div id="storePanel" hidden>
+<h2 data-i18n="shopTitle">متجر الموتوسيكلات</h2>
+<div class="items" id="items"></div>
+<p class="muted" data-i18n="saveNote">المشتريات بتتحفظ على جهازك.</p>
+</div>
+</div>
+
+</aside>
+</div>
+
+<div class="feedback-area">
+<button class="secondary" id="feedbackBtn">💬 Feedback</button>
+</div>
+
+</main>
+
+<div class="overlay" id="overlay">
+<div class="modal">
+<h2 id="modalTitle">جاهز للتحدي؟ 🏍️</h2>
+<p id="modalText">اجمع الكوينز وتجنب العقبات. عندك 20 مستوى!</p>
+<button class="primary" id="play">ابدأ اللعب</button>
+</div>
+</div>
+
+<div class="overlay" id="feedbackOverlay" hidden>
+<div class="modal">
+<h2 data-i18n="feedbackTitle">رأيك يهمنا 💬</h2>
+<p data-i18n="feedbackDescription">قيّم اللعبة واكتب اقتراحك.</p>
+
+<select id="feedbackRating">
+<option value="5">⭐⭐⭐⭐⭐</option>
+<option value="4">⭐⭐⭐⭐</option>
+<option value="3">⭐⭐⭐</option>
+<option value="2">⭐⭐</option>
+<option value="1">⭐</option>
+</select>
+
+<textarea id="feedbackText" data-placeholder="feedbackPlaceholder" placeholder="اكتب رأيك أو اقتراحك هنا..."></textarea>
+
+<button class="primary" id="sendFeedback">إرسال</button>
+<button class="secondary" id="closeFeedback">إغلاق</button>
+
+<p id="feedbackMessage"></p>
+</div>
+</div>
+
+<script>
+(()=>{
+"use strict";
+
+const canvas=document.getElementById('game');
+const ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+
+const W=960,H=540,ground=440;
+
+const translations={
+ar:{
+brand:"دَرّاج",coins:"كوينز",levelLabel:"المستوى",
+title:"مغامرة الموتوسيكلات",
+description:"عدّي العقبات، اجمع الكوينز، وافتح مستويات وموتوسيكلات جديدة!",
+restart:"↻ إعادة المستوى",pause:"⏸ إيقاف",resume:"▶ استكمال",
+controls:"التحكم: الأسهم أو A/D - القفز Space",
+levels:"🗺️ المستويات",shopTitle:"متجر الموتوسيكلات",
+store:"🛒 المتجر",saveNote:"المشتريات بتتحفظ على جهازك.",
+ready:"جاهز للتحدي؟ 🏍️",
+instructions:"اجمع الكوينز وتجنب العقبات. عندك 20 مستوى!",
+start:"ابدأ اللعب",next:"المستوى التالي",retry:"حاول تاني",
+crash:"💥 حصلت خبطة!",win:"🎉 خلصت المستوى!",
+champion:"🏆 بطل الدراجات الحقيقي!",
+level:"المستوى",easy:"سهل",medium:"متوسط",hard:"صعب",
+expert:"خبير",pro:"محترف",legend:"أسطوري",
+challenge:"تحدي خارق",boss:"الزعيم",
+basicBike:"الموتوسيكل الأساسي",blueBike:"الناري الأزرق",
+goldBike:"الذهبي",neonBike:"نيون",
+free:"مجاني",buy:"شراء",select:"اختيار",selected:"مستخدم",
+needCoins:"لسه محتاج كوينز أكتر.",
+purchased:"تم شراء الموتوسيكل الجديد!",
+feedback:"💬 Feedback",
+feedbackTitle:"رأيك يهمنا 💬",
+feedbackDescription:"قيّم اللعبة واكتب اقتراحك.",
+feedbackPlaceholder:"اكتب رأيك أو اقتراحك هنا...",
+send:"إرسال",close:"إغلاق",
+feedbackSaved:"تم حفظ رأيك على جهازك.",
+writeFeedback:"اكتب رأيك الأول!"
+},
+en:{
+brand:"DARRAJ",coins:"Coins",levelLabel:"Level",
+title:"Motorcycle Adventure",
+description:"Avoid obstacles, collect coins and unlock new levels and bikes!",
+restart:"↻ Restart Level",pause:"⏸ Pause",resume:"▶ Resume",
+controls:"Controls: Arrows or A/D - Jump with Space",
+levels:"🗺️ Levels",shopTitle:"Motorcycle Shop",
+store:"🛒 Store",saveNote:"Your purchases are saved on this device.",
+ready:"Ready for the challenge? 🏍️",
+instructions:"Collect coins and avoid obstacles. 20 levels await!",
+start:"Start Playing",next:"Next Level",retry:"Try Again",
+crash:"💥 Crash!",win:"🎉 Level Completed!",
+champion:"🏆 Motorcycle Champion!",
+level:"Level",easy:"Easy",medium:"Medium",hard:"Hard",
+expert:"Expert",pro:"Pro",legend:"Legendary",
+challenge:"Extreme Challenge",boss:"The Boss",
+basicBike:"Classic Bike",blueBike:"Blue Fire",
+goldBike:"Golden Bike",neonBike:"Neon Bike",
+free:"Free",buy:"Buy",select:"Select",selected:"Selected",
+needCoins:"You need more coins.",
+purchased:"New motorcycle purchased!",
+feedback:"💬 Feedback",
+feedbackTitle:"Your Feedback 💬",
+feedbackDescription:"Rate the game and write your suggestion.",
+feedbackPlaceholder:"Write your feedback or suggestion...",
+send:"Send",close:"Close",
+feedbackSaved:"Your feedback was saved on this device.",
+writeFeedback:"Please write your feedback!"
+}
+};
+
+let lang=localStorage.getItem('darrajLang')||'ar';
+
+const t=key=>translations[lang][key]||key;
+
+let saved={};
+
+try{
+saved=JSON.parse(localStorage.getItem('darrajSave')||'{}');
+}catch(e){saved={};}
+
+let coins=Number(saved.coins)||0;
+let unlocked=Number(saved.unlocked)||1;
+let owned=Array.isArray(saved.owned)?saved.owned:['classic'];
+let bike=saved.bike||'classic';
+
+const bikes=[
+{id:'classic',name:'basicBike',price:0,color:'#ff5d5d'},
+{id:'blue',name:'blueBike',price:250,color:'#4b9cff'},
+{id:'gold',name:'goldBike',price:650,color:'#ffd166'},
+{id:'neon',name:'neonBike',price:1400,color:'#65f59b'}
+];
+
+let level=1;
+let running=false;
+let paused=false;
+let frame=0;
+
+let speed=3;
+let player={x:145,y:ground-48,vy:0,onGround:true};
+
+let obstacles=[];
+let pickups=[];
+let distance=0;
+let levelLength=3500;
+
+function save(){
+localStorage.setItem('darrajSave',JSON.stringify({
+coins,unlocked,owned,bike
+}));
+$('coins').textContent=coins;
+}
+
+function makeLevel(n){
+
+level=n;
+frame=0;
+distance=0;
+paused=false;
+running=true;
+
+levelLength=3500+n*350;
+
+// سرعة أهدأ
+speed=3+n*.12;
+
+player={
+x:145,
+y:ground-48,
+vy:0,
+onGround:true
+};
+
+obstacles=[];
+pickups=[];
+
+// عقبات أقل ومسافات أكبر
+let x=700;
+
+while(x<levelLength+500){
+
+let type=Math.random()<.55?'rock':'gap';
+
+obstacles.push({
+x,
+w:type==='gap'?45+n*1.2:27+n*.5,
+h:type==='gap'?0:20+n*.7,
+type
+});
+
+// زيادة المسافة بين العقبات
+x+=850+Math.random()*350;
+
+// توزيع الكوينز
+if(Math.random()<.9){
+
+let cx=x-220;
+
+for(let j=0;j<4;j++){
+
+pickups.push({
+x:cx+j*40,
+y:ground-100-Math.sin(j/3*Math.PI)*15,
+r:11,
+taken:false
+});
+
+}
+}
+}
+
+$('levelNo').textContent=level;
+$('status').textContent=`${t('level')} ${level}`;
+$('message').textContent='';
+$('overlay').style.display='none';
+$('pauseBtn').textContent=t('pause');
+
+renderLevels();
+}
+
+function renderLevels(){
+
+let el=$('levels');
+el.innerHTML='';
+
+for(let i=1;i<=20;i++){
+
+let d=document.createElement('div');
+
+d.className='level'+(i===level?' active':'');
+
+let difficulty=i<=2?'easy':
+i<=5?'medium':
+i<=8?'hard':
+i<=11?'expert':
+i<=14?'pro':
+i<=17?'legend':
+i<=19?'challenge':'boss';
+
+d.innerHTML=`
+<span>${t('level')} ${i}<br>
+<small>${t(difficulty)}</small></span>
+<span>${i<=unlocked?'🔓':'🔒'}</span>
+`;
+
+d.style.cursor=i<=unlocked?'pointer':'not-allowed';
+
+d.onclick=()=>{
+if(i<=unlocked)makeLevel(i);
+};
+
+el.append(d);
+}
+}
+
+function renderStore(){
+
+let el=$('items');
+el.innerHTML='';
+
+bikes.forEach(b=>{
+
+let has=owned.includes(b.id);
+
+let d=document.createElement('div');
+d.className='item';
+
+d.innerHTML=`
+<div>
+<strong>${t(b.name)}</strong>
+<small>${b.price===0?t('free'):b.price+' 🪙'}</small>
+</div>
+
+<button class="buy" ${has&&bike===b.id?'disabled':''}>
+${has?(bike===b.id?t('selected'):t('select')):t('buy')}
+</button>
+`;
+
+d.querySelector('button').onclick=()=>{
+
+if(has){
+
+bike=b.id;
+save();
+renderStore();
+
+}else if(coins>=b.price){
+
+coins-=b.price;
+owned.push(b.id);
+bike=b.id;
+
+save();
+renderStore();
+
+$('message').textContent=t('purchased');
+
+}else{
+
+$('message').textContent=t('needCoins');
+
+}
+
+};
+
+el.append(d);
+
+});
+}
+
+function applyLanguage(){
+
+document.documentElement.lang=lang;
+document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+
+document.querySelectorAll('[data-i18n]').forEach(el=>{
+el.textContent=t(el.dataset.i18n);
+});
+
+document.querySelectorAll('[data-placeholder]').forEach(el=>{
+el.placeholder=t(el.dataset.placeholder);
+});
+
+$('langBtn').textContent=lang==='ar'?'English':'العربية';
+
+$('restart').textContent=t('restart');
+$('pauseBtn').textContent=paused?t('resume'):t('pause');
+$('storeBtn').textContent=t('store');
+$('feedbackBtn').textContent=t('feedback');
+$('sendFeedback').textContent=t('send');
+$('closeFeedback').textContent=t('close');
+
+if(!running){
+$('play').textContent=t('start');
+}
+
+renderLevels();
+renderStore();
+}
+
+$('langBtn').onclick=()=>{
+
+lang=lang==='ar'?'en':'ar';
+
+localStorage.setItem('darrajLang',lang);
+
+applyLanguage();
+
+};
+
+$('storeBtn').onclick=()=>{
+$('storePanel').hidden=!$('storePanel').hidden;
+};
+
+$('feedbackBtn').onclick=()=>{
+$('feedbackOverlay').hidden=false;
+$('feedbackMessage').textContent='';
+};
+
+$('closeFeedback').onclick=()=>{
+$('feedbackOverlay').hidden=true;
+};
+
+$('sendFeedback').onclick=()=>{
+
+let message=$('feedbackText').value.trim();
+
+if(!message){
+$('feedbackMessage').textContent=t('writeFeedback');
+return;
+}
+
+let feedbacks=[];
+
+try{
+feedbacks=JSON.parse(localStorage.getItem('darrajFeedbacks')||'[]');
+}catch(e){feedbacks=[];}
+
+feedbacks.push({
+rating:$('feedbackRating').value,
+message,
+date:new Date().toISOString()
+});
+
+localStorage.setItem('darrajFeedbacks',JSON.stringify(feedbacks));
+
+$('feedbackText').value='';
+$('feedbackMessage').textContent=t('feedbackSaved');
+
+};
+
+function rect(x,y,w,h,color){
+ctx.fillStyle=color;
+ctx.fillRect(x,y,w,h);
+}
+
+function draw(){
+
+let sky=ctx.createLinearGradient(0,0,0,H);
+
+sky.addColorStop(0,'#73c9e5');
+sky.addColorStop(1,'#e4f4db');
+
+ctx.fillStyle=sky;
+ctx.fillRect(0,0,W,H);
+
+// الخلفية
+ctx.fillStyle='#8bbd9a';
+ctx.beginPath();
+ctx.moveTo(0,ground);
+
+for(let x=0;x<=W;x+=80){
+ctx.lineTo(x,330+Math.sin((x+frame*.4)/100)*35);
+}
+
+ctx.lineTo(W,ground);
+ctx.fill();
+
+// الأرض
+rect(0,ground,W,H-ground,'#425c43');
+rect(0,ground,W,8,'#d8c18a');
+
+// العقبات
+obstacles.forEach(o=>{
+
+let x=o.x-distance;
+
+if(x<-120||x>W+100)return;
+
+if(o.type==='gap'){
+
+rect(x,ground-2,o.w,100,'#25364b');
+
+}else{
+
+ctx.fillStyle='#59636e';
+ctx.beginPath();
+
+ctx.moveTo(x,ground);
+ctx.lineTo(x+5,ground-o.h*.7);
+ctx.lineTo(x+o.w*.45,ground-o.h);
+ctx.lineTo(x+o.w,ground-o.h*.5);
+ctx.lineTo(x+o.w,ground);
+
+ctx.fill();
+
+}
+
+});
+
+// الكوينز
+pickups.forEach(c=>{
+
+if(c.taken)return;
+
+let x=c.x-distance;
+
+if(x<-30||x>W+30)return;
+
+ctx.fillStyle='#ffd166';
+ctx.beginPath();
+ctx.arc(x,c.y,c.r,0,Math.PI*2);
+ctx.fill();
+
+ctx.strokeStyle='#fff0ae';
+ctx.lineWidth=3;
+ctx.stroke();
+
+ctx.fillStyle='#a76b00';
+ctx.font='bold 13px Arial';
+ctx.textAlign='center';
+ctx.fillText('$',x,c.y+5);
+
+});
+
+// الموتوسيكل
+let b=bikes.find(v=>v.id===bike)||bikes[0];
+let py=player.y;
+
+ctx.fillStyle='#17212b';
+ctx.beginPath();
+
+ctx.arc(player.x-22,py+39,15,0,Math.PI*2);
+ctx.arc(player.x+28,py+39,15,0,Math.PI*2);
+
+ctx.fill();
+
+ctx.strokeStyle='#d9e4ee';
+ctx.lineWidth=4;
+ctx.beginPath();
+
+ctx.arc(player.x-22,py+39,8,0,Math.PI*2);
+ctx.arc(player.x+28,py+39,8,0,Math.PI*2);
+
+ctx.stroke();
+
+ctx.strokeStyle=b.color;
+ctx.lineWidth=8;
+ctx.lineCap='round';
+
+ctx.beginPath();
+
+ctx.moveTo(player.x-22,py+39);
+ctx.lineTo(player.x-3,py+15);
+ctx.lineTo(player.x+28,py+39);
+ctx.lineTo(player.x-22,py+39);
+
+ctx.moveTo(player.x-3,py+15);
+ctx.lineTo(player.x+16,py+13);
+ctx.lineTo(player.x+28,py+39);
+
+ctx.stroke();
+
+ctx.fillStyle='#263b50';
+ctx.fillRect(player.x-8,py-8,18,23);
+
+ctx.fillStyle='#f3c49b';
+ctx.beginPath();
+ctx.arc(player.x+1,py-15,11,0,Math.PI*2);
+ctx.fill();
+
+ctx.fillStyle='#263b50';
+ctx.fillRect(player.x-10,py-28,22,7);
+
+// شريط التقدم
+rect(20,20,220,10,'#ffffff80');
+
+rect(
+20,20,
+220*Math.min(1,distance/levelLength),
+10,
+'#ffd166'
+);
+
+ctx.fillStyle='#17334a';
+ctx.font='bold 16px Arial';
+ctx.textAlign='left';
+
+ctx.fillText('LEVEL '+level,20,52);
+
+// الإيقاف
+if(paused){
+
+ctx.fillStyle='#07101b99';
+ctx.fillRect(0,0,W,H);
+
+ctx.fillStyle='white';
+ctx.font='bold 40px Arial';
+ctx.textAlign='center';
+
+ctx.fillText(t('resume'),W/2,H/2);
+
+}
+
+}
+
+let keys={};
+
+function jump(){
+
+if(running&&!paused&&player.onGround){
+
+// قفزة أعلى وأسهل
+player.vy=-16.5;
+player.onGround=false;
+
+}
+
+}
+
+window.addEventListener('keydown',e=>{
+
+keys[e.key.toLowerCase()]=true;
+
+if([' ','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key)){
+e.preventDefault();
+}
+
+if(
+e.key===' '||
+e.key==='ArrowUp'||
+e.key.toLowerCase()==='w'
+){
+jump();
+}
+
+});
+
+window.addEventListener('keyup',e=>{
+keys[e.key.toLowerCase()]=false;
+});
+
+function bind(id,key){
+
+let el=$(id);
+
+el.addEventListener('pointerdown',e=>{
+
+e.preventDefault();
+
+keys[key]=true;
+
+if(key===' ')jump();
+
+});
+
+['pointerup','pointerleave','pointercancel'].forEach(ev=>{
+
+el.addEventListener(ev,()=>{
+keys[key]=false;
+});
+
+});
+
+}
+
+bind('left','arrowleft');
+bind('right','arrowright');
+bind('jump',' ');
+
+function endGame(win){
+
+running=false;
+paused=false;
+
+if(win){
+
+unlocked=Math.max(unlocked,Math.min(20,level+1));
+
+let bonus=20+level*10;
+
+coins+=bonus;
+
+save();
+
+$('modalTitle').textContent=
+level===20?t('champion'):t('win');
+
+$('modalText').textContent=`+${bonus} 🪙`;
+
+$('play').textContent=
+level===20?t('start'):t('next');
+
+$('play').onclick=()=>{
+makeLevel(level===20?1:level+1);
+};
+
+}else{
+
+$('modalTitle').textContent=t('crash');
+$('modalText').textContent=t('retry');
+$('play').textContent=t('retry');
+
+$('play').onclick=()=>{
+makeLevel(level);
+};
+
+}
+
+$('overlay').style.display='grid';
+
+renderLevels();
+renderStore();
+
+}
+
+function update(){
+
+if(running&&!paused){
+
+frame++;
+
+distance+=speed;
+
+// حركة اللاعب
+if(keys.arrowright||keys.d){
+player.x=Math.min(300,player.x+2);
+}
+
+if(keys.arrowleft||keys.a){
+player.x=Math.max(75,player.x-2);
+}
+
+// الجاذبية أخف
+player.vy+=.58;
+player.y+=player.vy;
+
+if(player.y>=ground-48){
+
+player.y=ground-48;
+player.vy=0;
+player.onGround=true;
+
+}
+
+// جمع الكوينز
+pickups.forEach(c=>{
+
+if(
+!c.taken&&
+Math.abs(c.x-distance-player.x)<34&&
+Math.abs(c.y-(player.y+24))<60
+){
+
+c.taken=true;
+coins++;
+save();
+
+}
+
+});
+
+// التصادم
+let crashed=false;
+
+for(let o of obstacles){
+
+let x=o.x-distance;
+
+// مساحة تصادم أصغر وأكثر تسامحاً
+let bikeLeft=player.x-12;
+let bikeRight=player.x+18;
+
+let overlap=
+bikeRight>x+5&&
+bikeLeft<x+o.w-5;
+
+if(!overlap)continue;
+
+if(o.type==='gap'){
+
+if(player.y+45>=ground-5){
+crashed=true;
+}
+
+}else{
+
+if(player.y+43>ground-o.h+12){
+crashed=true;
+}
+
+}
+
+if(crashed)break;
+
+}
+
+// نهاية المستوى
+if(crashed){
+
+endGame(false);
+
+}else if(distance>=levelLength){
+
+endGame(true);
+
+}
+
+}
+
+draw();
+
+requestAnimationFrame(update);
+
+}
+
+$('play').onclick=()=>makeLevel(1);
+
+$('restart').onclick=()=>makeLevel(level);
+
+$('pauseBtn').onclick=()=>{
+
+if(!running)return;
+
+paused=!paused;
+
+$('pauseBtn').textContent=
+paused?t('resume'):t('pause');
+
+};
+
+$('coins').textContent=coins;
+
+renderLevels();
+renderStore();
+applyLanguage();
+draw();
+
+requestAnimationFrame(update);
+
+})();
+</script>
+
+</body>
+</html>
